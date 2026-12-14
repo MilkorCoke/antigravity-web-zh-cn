@@ -61,14 +61,18 @@ jobs:
 
           EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -z "$EXISTING_PR" ]; then
+            PR_BODY=$(cat <<'EOF'
+          本 PR 由 GitHub Actions 自动生成：
+          - 同步上游词库 `qqxpee/antigravity2-cn` 与 `antigravity-cn-community/Antigravity-Chinese-Localization`
+          - 重新生成 `dicts/dict_sc.json`、`dicts/dict_tw_diff.json` 与 `dist/antigravity-web-zh-cn.user.js`
+          - 已通过 `npm test` 单元测试校验
+          EOF
+            )
             gh pr create \
               --base main \
               --head "$BRANCH" \
               --title "chore(dicts): 同步上游词库并重新构建油猴脚本" \
-              --body "本 PR 由 GitHub Actions 自动生成：
-- 同步上游词库 \`qqxpee/antigravity2-cn\` 与 \`antigravity-cn-community/Antigravity-Chinese-Localization\`
-- 重新生成 \`dicts/dict_sc.json\`、\`dicts/dict_tw_diff.json\` 与 \`dist/antigravity-web-zh-cn.user.js\`
-- 已通过 \`npm test\` 单元测试校验"
+              --body "$PR_BODY"
           else
             echo "Updated existing PR #$EXISTING_PR"
           fi
