@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Web 中文汉化</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <div class="logo" aria-hidden="true">反</div>
+        <div>
+          <h1 class="title">Antigravity Web 汉化</h1>
+          <p class="subtitle">antigravity.google.com</p>
+        </div>
+      </div>
+      <label class="switch" title="启用或关闭网页汉化">
+        <input type="checkbox" id="toggle-enabled" checked />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="card">
+      <div class="section-label">界面语言</div>
+      <div class="segmented" role="radiogroup" aria-label="界面语言">
+        <button type="button" class="seg-btn active" data-locale="zh-CN">简体中文</button>
+        <button type="button" class="seg-btn" data-locale="zh-TW">繁體中文</button>
+        <button type="button" class="seg-btn" data-locale="en">English</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <div class="row-title">保留英文品牌名</div>
+          <div class="row-desc">保持 “Antigravity” 不翻译</div>
+        </div>
+        <label class="switch switch-sm">
+          <input type="checkbox" id="toggle-brand-english" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card status-card">
+      <div class="status-row">
+        <span class="status-dot" id="status-dot"></span>
+        <span class="status-text" id="status-text">正在检测当前标签页...</span>
+      </div>
+      <div class="stats-grid" id="stats-grid" hidden>
+        <div class="stat-item">
+          <div class="stat-val" id="stat-nodes">0</div>
+          <div class="stat-label">已汉化文本节点</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="stat-attrs">0</div>
+          <div class="stat-label">已汉化提示属性</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <button type="button" class="btn-secondary" id="btn-rescan">重新扫描页面</button>
+      <span class="version">v1.0.0 · MIT</span>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

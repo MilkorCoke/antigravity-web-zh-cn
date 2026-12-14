@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Antigravity Web 中文汉化",
+  "short_name": "AG Web 汉化",
+  "version": "1.0.0",
+  "description": "为 Google Antigravity 网页版 (antigravity.google.com) 提供实时中文汉化，支持简体/繁體/English 免刷新热切换，严格隔离代码与对话正文。",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Antigravity Web 中文汉化",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://antigravity.google.com/*",
+        "https://*.antigravity.google.com/*"
+      ],
+      "js": [
+        "src/engine.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dicts/dict_sc.json",
+        "dicts/dict_tw_diff.json"
+      ],
+      "matches": [
+        "https://antigravity.google.com/*",
+        "https://*.antigravity.google.com/*"
+      ]
+    }
+  ]
+}

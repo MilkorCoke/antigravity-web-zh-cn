@@ -1,0 +1,13 @@
+{
+  "name": "antigravity-web-zh-cn",
+  "version": "1.0.0",
+  "description": "Chrome/Edge Manifest V3 Chinese localization extension for Google Antigravity Web (antigravity.google.com)",
+  "license": "MIT",
+  "scripts": {
+    "build:dict": "node scripts/build-dicts.js",
+    "build:icons": "node scripts/generate-icons.js",
+    "build:userscript": "node scripts/build-userscript.js",
+    "build": "npm run build:dict && npm run build:icons && npm run build:userscript",
+    "test": "node --test tests/engine.test.js"
+  }
+}
