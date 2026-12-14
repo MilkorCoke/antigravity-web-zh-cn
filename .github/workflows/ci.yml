@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-verify:
+    name: Validate, Test & Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate JSON files & version sync
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = [
+              "package.json",
+              "manifest.json",
+              "dicts/dict_sc.json",
+              "dicts/dict_tw_diff.json",
+              "dicts/web_extra_sc.json",
+              "dicts/web_extra_tw.json"
+            ];
+            for (const f of files) {
+              JSON.parse(fs.readFileSync(f, "utf8"));
+              console.log("[ok] Valid JSON:", f);
+            }
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (pkg.version !== manifest.version) {
+              throw new Error(`Version mismatch: package.json (${pkg.version}) !== manifest.json (${manifest.version})`);
+            }
+            console.log("[ok] Version synced:", pkg.version);
+          '
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify userscript bundle is up to date
+        run: |
+          npm run build:userscript
+          if ! git diff --exit-code -- dist/antigravity-web-zh-cn.user.js; then
+            echo "::error::dist/antigravity-web-zh-cn.user.js is out of date. Please run 'npm run build:userscript' and commit the updated file."
+            exit 1
+          fi
+
+      - name: Package Chrome/Edge MV3 extension
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          mkdir -p artifacts
+          zip -r "artifacts/antigravity-web-zh-cn-v${VERSION}-extension.zip" \
+            manifest.json \
+            LICENSE \
+            README.md \
+            src/ \
+            icons/ \
+            dicts/dict_sc.json \
+            dicts/dict_tw_diff.json
+          ls -lh artifacts/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-web-zh-cn-build
+          path: |
+            artifacts/*.zip
+            dist/antigravity-web-zh-cn.user.js
+          retention-days: 14

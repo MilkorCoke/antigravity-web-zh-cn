@@ -1,0 +1,39 @@
+name: 问题反馈 / Bug Report
+description: 反馈汉化失效、误翻代码/正文、或脚本与扩展异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 使用方式
+      options:
+        - Chrome / Edge MV3 扩展
+        - 油猴脚本（Tampermonkey / Violentmonkey）
+        - iPad / 移动端油猴脚本（Stay / Userscripts）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 插件 / 脚本版本
+      placeholder: "例如：1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 请描述遇到的问题（例如误翻了代码块、某页面无法汉化等）。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 https://antigravity.google.com/...
+        2. 点击 ...
+        3. 观察到 ...
+    validations:
+      required: false

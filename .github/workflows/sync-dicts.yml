@@ -1,0 +1,74 @@
+name: Sync Upstream Dictionaries
+
+on:
+  schedule:
+    # Run every Monday at 02:00 UTC (10:00 Beijing Time)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-dicts
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    name: Sync & Rebuild Dictionaries
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Clone upstream dictionary repositories
+        run: |
+          git clone --depth 1 https://github.com/qqxpee/antigravity2-cn.git /tmp/antigravity2-cn
+          git clone --depth 1 https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization.git /tmp/ag-cn-community
+
+      - name: Rebuild dictionaries and userscript
+        run: |
+          node scripts/build-dicts.js /tmp/antigravity2-cn /tmp/ag-cn-community
+          npm run build:userscript
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Create or update Pull Request if dictionaries changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- dicts/ dist/; then
+            echo "No dictionary changes detected."
+            exit 0
+          fi
+
+          BRANCH="chore/sync-upstream-dicts"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add dicts/dict_sc.json dicts/dict_tw_diff.json dist/antigravity-web-zh-cn.user.js
+          git commit -m "chore(dicts): sync upstream dictionaries and rebuild userscript"
+          git push --force-with-lease origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(dicts): 同步上游词库并重新构建油猴脚本" \
+              --body "本 PR 由 GitHub Actions 自动生成：
+- 同步上游词库 \`qqxpee/antigravity2-cn\` 与 \`antigravity-cn-community/Antigravity-Chinese-Localization\`
+- 重新生成 \`dicts/dict_sc.json\`、\`dicts/dict_tw_diff.json\` 与 \`dist/antigravity-web-zh-cn.user.js\`
+- 已通过 \`npm test\` 单元测试校验"
+          else
+            echo "Updated existing PR #$EXISTING_PR"
+          fi

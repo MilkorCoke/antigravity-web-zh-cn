@@ -1,0 +1,31 @@
+name: 词条补充 / 翻译修正
+description: 反馈未汉化的界面文案或建议更自然的中文译文
+title: "[Translation]: "
+labels: ["translation"]
+body:
+  - type: textarea
+    id: original
+    attributes:
+      label: 英文原文
+      description: 请填写页面中出现的英文 UI 原文（可一次列多条）。
+      placeholder: |
+        - Manage environments
+        - Preview pane
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议译文（可选）
+      placeholder: |
+        - 管理环境
+        - 预览面板
+    validations:
+      required: false
+  - type: input
+    id: location
+    attributes:
+      label: 出现位置
+      placeholder: "例如：右侧栏 / 设置弹窗 / 顶部工具栏"
+    validations:
+      required: false
